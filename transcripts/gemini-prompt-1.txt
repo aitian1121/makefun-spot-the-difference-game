@@ -1,0 +1,25 @@
+You are writing a complete, original, runnable spot-the-difference browser game for the make.fun bounty "Make the best spot the difference game" (free entry, $100, 50 paid places). Output COMPLETE code for every file below, in full, ready to save and run with no edits. No external resources: no CDN, no network requests, no images, no fonts — all art drawn with Canvas 2D vector shapes, all sound with WebAudio oscillators. Plain ES modules, no libraries.
+
+GAME DESIGN — "Lantern Alley · 灯笼巷找不同" (title in English + Chinese):
+- Canvas 1280x720, dark warm night palette. Two side-by-side picture panels (left "原图" original, right "找不同" with differences), each panel 560x560 plus a shared HUD bar on top and a bottom status bar.
+- 3 levels, each a DIFFERENT hand-drawn night scene (all drawn in code with canvas paths/gradients, rich in small details so differences hide naturally):
+  Level 1 "Lantern Courtyard": plum tree, stone lantern, koi pond with 3 koi, string of red paper lanterns, wooden gate, cat sitting on a wall, moon.
+  Level 2 "Night Market Stall": food stall with awning, hanging paper lanterns, bowls and steam, vendor's cat, string lights, crates of oranges, bicycle leaning, sign board.
+  Level 3 "Garden Pond at Dusk": lotus pond with lily pads and 2 frogs, arched bridge, fireflies, bamboo, stone lantern, moon reflection in water, heron.
+- Each level has EXACTLY 7 differences between the two panels. Define each difference as data: {id, x, y, r, label} in panel coordinates (560x560 space). Differences must be visually clear once circled but easy to miss at a glance (e.g. one lantern missing, cat's tail up vs down, one koi missing, moon full vs crescent, a bowl empty vs full, one orange missing, frog eyes open vs closed, one lily flower color changed, a window lit vs dark, sign character different, bicycle bell present vs absent, one firefly missing).
+- Gameplay: click on either panel near a difference (within its radius) to find it: a red/gold circle marker appears on BOTH panels at that spot, a chime plays, score +100 plus time bonus. Wrong click: a small red X flash at that spot, a dull buzz, score -10 (min 0), and a 1-second cooldown on clicks. HUD shows: level name, "已找到 n/7 · 还剩 m 处" counter (a big counter of how many remain — must be clearly visible), timer counting up, score, hints left. 3 hints per level: press H or click the hint button — the next unfound difference pulses with a gold ring for 2 seconds (hint costs 25 score). When all 7 found: level-complete overlay with time, score, stars (3 stars if under 90s, 2 under 150s, else 1) and a "下一关" button; after level 3: win screen with total score, total time, stars, and "再玩一次" restart button. Keyboard: H hint, R restart level, N next level (when complete), M mute. Title screen with the game name, how to play, and a big "开始游戏" button (click or Enter/Space to start). Pause with P or Esc.
+- Deterministic: a seeded RNG (mulberry32, seed from URL ?seed= or default 1). URL ?shot=start|play|end&seed=1 must stage screenshots: start = title screen over level 1 scene; play = level 1 in progress with exactly 3 of the 7 differences already found (markers drawn on both panels), 4 still unfound, counter showing "还剩 4 处"; end = win screen after all 3 levels (show total score). The game must render these states immediately on load with no user input.
+- Structure the code into small files with one clear job each, clear function names:
+  game/index.html (canvas #game 1280x720, inline CSS, loads ./src/main.js as module)
+  game/src/main.js (boot, game loop, screen state machine: title/play/levelComplete/win/pause)
+  game/src/config.js (canvas size, panel geometry, colors, constants)
+  game/src/random.js (mulberry32 seeded RNG)
+  game/src/scenes.js (the 3 scene painters: drawScene(ctx, level, variant) where variant 0 = left panel, 1 = right panel with differences applied; plus the 7 difference definitions per level)
+  game/src/differences.js (per-level difference data: positions, radii, labels, and a function to apply a difference when drawing the right panel)
+  game/src/input.js (mouse click handling mapping to panel coordinates, keyboard)
+  game/src/render.js (HUD, markers, overlays, title/win screens)
+  game/src/shots.js (stageShot(name, game) implementing the ?shot= states)
+  game/src/audio.js (tiny WebAudio synth: chime, buzz, click, win arpeggio; mute toggle)
+  game/src/state.js (game state: level, found set, score, timer, hints, screens)
+- Rules the code must obey: no network (all assets inline or drawn), no emojis in the UI (use text and drawn shapes), Chinese labels with English where natural, all text legible at 1280x720. Every file must be syntactically valid. Keep each file focused; total game code roughly 900–1200 lines. Do NOT use any emoji. Do NOT copy any existing game.
+- Output format: for each file, print a line "===== FILE: <path> =====" then the complete file contents, in this order: index.html, config.js, random.js, state.js, scenes.js, differences.js, input.js, render.js, audio.js, shots.js, main.js. No other commentary, no markdown fences inside file contents.
